@@ -76,10 +76,11 @@ ShallowEnd-Plugins/
 5. **tokota 通过 zig 包管理器声明**：每个 `build.zig.zon` 以 `.url`（上游 commit SHA 的不可变 tarball）+ `.hash`（内容校验）钉死版本，全插件必须钉同一 commit。升级流程：`zig fetch <tarball-or-url>` 取得新 hash → 脚本化 bump 全部 zon → 全量 `zig build test` 通过后才合入。
 6. **禁止 vendored 依赖**：构建依赖一律走上游 URL + hash 锁定，不进仓库（单一事实源，杜绝快照漂移）；首次构建由 zig 自动拉取并物化到本地 `zig-pkg/`（已 gitignore）。
 7. **每个插件必须能 `zig build test`**：单元测试写在 `src/test.zig`，不得 import tokota（单元测试不依赖 Node 运行时即可跑；CI 另有 Node 冒烟步真加载产物跑 `test.js`，见 CI 说明）。需要 Node 的集成验证放 `test.js`（本地手动 `node test.js`）。
-8. **`registry.json` 由 CI 机器人维护，日常禁止手改**；手工改动会在下次发布时被覆盖或造成漂移。唯一例外是**「待发布」形态**：bump version 之后可把 registry 条目的 `version` 与 `release_url` 预先同步为新值再 push（check_consistency 对该形态只警告不拦截，其余字段 diff 跳过）；CI 发布时会用 plugin.json 整体回写。除此之外仍禁止手改。
+8. **`registry.json` 由 CI 机器人维护，日常禁止手改**；手工改动会在下次发布时被覆盖或造成漂移。唯一例外是**「待发布」形态**：bump version 之后可把 registry 条目的 `version` 与 `release_url` 预先同步为新值再 push（check_consistency 对该形态只警告不拦截，其余字段 diff 跳过）；CI 发布时会用 plugin.json 整体回写。另一个例外是**「文案同步」**：允许手改 registry 条目的 `label` / `description` / `author` 三个展示字段，使其与 plugin.json 全等（纯文案对齐，不改 version、不触发发版）；`version` / `release_url` / `artifacts` 仍由 CI 独占。除此之外仍禁止手改。
 9. **禁止提交构建产物**：`dist/`、`*.node`、`.zig-cache/`、`zig-out/`、`__pycache__/` 一律不入库（.gitignore 已覆盖）。
 10. **禁止硬编码任何凭据/内网地址**：CI 认证只允许 `${{ github.token }}` 或官方 actions；文档中的示例 host 一律用 `example.com` 或 GitHub URL。
 11. **第三方代码致谢与许可**：任何插件若 copy、改编或参考第三方仓库的代码/数据（含字典、知识库、PoC 源码、二进制引擎），必须满足：① 根 `README.md` / `README.zh-CN.md` 的显著致谢区列出上游（名称 + 仓库链接 + 许可证 + 用途），进仓第一眼可见；② `THIRD_PARTY.md` 登记条目（上游 URL、许可证、来源 commit、修改说明）；③ 插件目录内保留上游 LICENSE 原文；④ **无 LICENSE 的上游默认保留所有权利，禁止复制其代码/数据**，只允许独立实现或行为参考，并在 README 标注灵感来源；⑤ 许可证与仓库级 MIT 冲突时（如 GPL），该插件目录整体按其许可证对待并在 THIRD_PARTY.md 显著标注（先例：linux_exploit_suggester）。运行时上游源码快照 vendor 进插件目录是允许的（先例：bof-launcher、agentscan），但必须满足本条 ①②③；构建期依赖仍适用铁律 6（URL + hash 钉版）。
+12. **展示字段语言与作者**：`plugin.json` / registry 条目的 `label` 用英文、`description` 用中文（方法级/参数级 label 不受此限，保持现状）；`author` 必须是 GitHub 用户主页 URL（`https://github.com/<owner>`，可带结尾斜杠），由 `scripts/check_consistency.py` 强制校验。
 
 ## 发布流程（全自动）
 
@@ -110,10 +111,10 @@ CI: 遍历 plugins/*，比对 version 与已有 tag <name>-v<version>
   "plugins": [
     {
       "name": "docker_detect",
-      "label": "Docker 环境检测",
+      "label": "Docker Detect",
       "description": "...",
       "version": "3.1.0",
-      "author": "BKLockly",
+      "author": "https://github.com/BKLockly",
       "risk_level": "low",
       "repo_url": "https://github.com/BKLockly/ShallowEnd-Plugins",
       "release_url": "https://github.com/BKLockly/ShallowEnd-Plugins/releases/tag/docker_detect-v3.1.0",
@@ -181,10 +182,10 @@ make clean
 ```json
 {
   "name": "plugin_name",          // 必须 = 目录名，snake_case
-  "label": "显示名称",
-  "description": "描述",
+  "label": "Display Name",        // 英文
+  "description": "描述",          // 中文
   "version": "0.1.0",             // 版本唯一事实源，semver
-  "author": "BKLockly",
+  "author": "https://github.com/BKLockly",  // GitHub 用户主页 URL
   "risk_level": "low",            // low | medium | high
   "type": "native",               // 可选，native（默认）| driver；driver 类型见专节
   "methods": [

@@ -1,9 +1,9 @@
 {
   "name": "file_compress",
-  "label": "文件压缩",
+  "label": "File Compress",
   "description": "使用 Gzip 流式压缩文件，支持将目录递归打包为 tar.gz，纯 Zig 实现，无需外部命令",
   "version": "0.3.1",
-  "author": "BKLockly",
+  "author": "https://github.com/BKLockly",
   "risk_level": "low",
   "platforms": [
     "linux"

@@ -1,9 +1,9 @@
 {
   "name": "sensitive_search",
-  "label": "敏感文件搜索",
+  "label": "Sensitive File Search",
   "description": "在 Linux 系统上搜索敏感文件（证书、密钥、密码等）",
   "version": "0.15.0",
-  "author": "BKLockly",
+  "author": "https://github.com/BKLockly",
   "platform": "linux",
   "risk_level": "medium",
   "methods": [

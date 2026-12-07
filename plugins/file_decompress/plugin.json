@@ -1,9 +1,9 @@
 {
   "name": "file_decompress",
-  "label": "文件解压",
+  "label": "File Decompress",
   "description": "使用 Gzip 流式解压 .gz 文件，支持将 tar.gz 归档解包为目录，纯 Zig 实现，无需外部命令",
   "version": "0.3.0",
-  "author": "BKLockly",
+  "author": "https://github.com/BKLockly",
   "risk_level": "low",
   "platforms": [
     "linux"

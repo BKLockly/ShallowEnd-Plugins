@@ -5,6 +5,7 @@ Consistency checks for the plugin monorepo. Run locally and in CI before release
 Checks:
   1. plugin.json `name` == directory name (snake_case)
   2. plugin.json `version` is strict semver (X.Y.Z)
+     plugin.json `author` is a GitHub profile URL (https://github.com/<owner>)
   3. build.zig.zon `version` == plugin.json `version`
   4. every plugin pins the same tokota url+hash
   5. registry.json entry exists and matches plugin.json
@@ -25,6 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FORBIDDEN = [".github", ".gitea", "update_registry.py", "zig-pkg", ".gitea/workflows"]
 SEMVER = re.compile(r"(\d+)\.(\d+)\.(\d+)")
+AUTHOR = re.compile(r"https://github\.com/[A-Za-z0-9_.-]+/?")
 
 
 def semver_tuple(v: str):
@@ -71,6 +73,10 @@ def main() -> int:
         # 2. strict semver
         if not SEMVER.fullmatch(pj.get("version", "")):
             fail(f"{name}: version {pj.get('version')!r} is not strict semver (X.Y.Z)")
+
+        # 2b. author must be a GitHub profile URL
+        if not AUTHOR.fullmatch(pj.get("author", "")):
+            fail(f"{name}: author {pj.get('author')!r} is not a GitHub profile URL (https://github.com/<owner>)")
 
         # 3./4. zon version + tokota pin：仅 native（Zig）插件；driver 插件（旧值 js）无 Zig 工程
         zon_path = os.path.join(d, "build.zig.zon")

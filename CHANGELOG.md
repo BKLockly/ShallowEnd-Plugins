@@ -31,6 +31,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- 2026-12-07: plugin `label` is now English and `description` stays Chinese
+  (method/param-level labels unchanged); `author` switched to the GitHub
+  profile URL form (`https://github.com/<owner>`) and is enforced by
+  `scripts/check_consistency.py`; `scripts/scaffold.py` defaults to the URL.
+  Registry "showcase sync" exception: `label` / `description` / `author` may
+  be hand-edited to match `plugin.json` without a release (`version` /
+  `release_url` / `artifacts` remain CI-owned). AGENTS.md rules 8/12 and
+  schema examples updated
 - 2026-11-15: consistency gate allows the "pending release" form — registry
   version behind plugin.json by exactly one release is a WARN (field diff
   skipped; CI rewrites the entry on release); still an ERROR when the

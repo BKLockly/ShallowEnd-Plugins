@@ -213,7 +213,7 @@ def main():
     parser.add_argument("name", help="Plugin name, snake_case (e.g. port_scan)")
     parser.add_argument("--label", default=None, help="Display label")
     parser.add_argument("--desc", default="", help="Description")
-    parser.add_argument("--author", default="BKLockly", help="Author")
+    parser.add_argument("--author", default="https://github.com/BKLockly", help="Author (GitHub profile URL)")
     parser.add_argument("--risk", default="low", choices=["low", "medium", "high"], help="Risk level")
     args = parser.parse_args()
 
